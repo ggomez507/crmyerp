@@ -1,0 +1,51 @@
+# ============================================
+# Cloudflare Tunnel Configuration for Odoo
+# ============================================
+# Save as config.yml and run: cloudflared tunnel --config config.yml run
+# Or use the token-based approach in docker-compose.yml
+
+tunnel: ${CLOUDFLARE_TUNNEL_ID}
+credentials-file: /etc/cloudflared/${CLOUDFLARE_TUNNEL_ID}.json
+
+# Ingress rules - routes traffic to services
+ingress:
+  # Main Odoo web interface
+  - hostname: ${CLOUDFLARE_DOMAIN}
+    service: http://odoo:8069
+    originRequest:
+      # Timeouts for long-running Odoo operations
+      connectTimeout: 30s
+      tcpKeepAlive: 30s
+      keepAliveConnections: 10
+      keepAliveTimeout: 90s
+      # Allow large file uploads
+      httpHostHeader: ${CLOUDFLARE_DOMAIN}
+      # Disable TLS verification for internal (optional)
+      noTLSVerify: true
+
+  # Longpolling (chat, notifications)
+  - hostname: ${CLOUDFLARE_DOMAIN}
+    path: /longpolling/*
+    service: http://odoo:8071
+    originRequest:
+      connectTimeout: 30s
+      tcpKeepAlive: 30s
+
+  # WebSocket (POS, real-time)
+  - hostname: ${CLOUDFLARE_DOMAIN}
+    path: /websocket/*
+    service: http://odoo:8072
+    originRequest:
+      connectTimeout: 30s
+
+  # Health check endpoint (no auth)
+  - hostname: ${CLOUDFLARE_DOMAIN}
+    path: /web/health
+    service: http://odoo:8069
+
+  # Block all other traffic
+  - service: http_status:404
+
+# Warp routing (optional - for private network access)
+# warp-routing:
+#   enabled: true

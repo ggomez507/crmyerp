@@ -1,0 +1,105 @@
+# ============================================
+# Odoo 17.0 Configuration Template
+# ============================================
+# This file is templated - environment variables will be substituted at runtime
+# Place final config at /etc/odoo/odoo.conf in container
+
+[options]
+; --------------------------------------------
+; Database (Supabase PostgreSQL)
+; --------------------------------------------
+db_host = ${DB_HOST}
+db_port = ${DB_PORT}
+db_user = ${DB_USER}
+db_password = ${DB_PASSWORD}
+db_name = ${DB_NAME}
+
+; --------------------------------------------
+; Server Settings
+; --------------------------------------------
+http_port = 8069
+longpolling_port = 8071
+websocket_port = 8072
+
+; Workers (adjust based on CPU cores: 2 * cores + 1)
+workers = ${ODOO_WORKERS}
+max_cron_threads = ${ODOO_MAX_CRON_THREADS}
+
+; --------------------------------------------
+; Security
+; --------------------------------------------
+admin_passwd = ${ODOO_MASTER_PASSWORD}
+
+; --------------------------------------------
+; Addons Path
+; --------------------------------------------
+; Core addons + custom addons
+addons_path = /usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons
+
+; --------------------------------------------
+; Performance & Limits
+; --------------------------------------------
+limit_memory_hard = 2684354560        ; 2.5GB hard limit
+limit_memory_soft = 2147483648        ; 2GB soft limit
+limit_request = 8192
+limit_time_cpu = 600
+limit_time_real = 1200
+
+; --------------------------------------------
+; Database Management
+; --------------------------------------------
+; List databases (disable in production for security)
+list_db = False
+
+; Auto-create database on startup (set database name)
+; database = ${ODOO_DATABASE}
+
+; --------------------------------------------
+; Logging
+; --------------------------------------------
+logfile = /var/log/odoo/odoo.log
+log_level = ${ODOO_LOG_LEVEL}
+log_handler = [':INFO']
+log_db = False
+log_db_level = warning
+
+; --------------------------------------------
+; Email (configure for production)
+; --------------------------------------------
+email_from = ${EMAIL_FROM}
+smtp_server = ${SMTP_SERVER}
+smtp_port = ${SMTP_PORT}
+smtp_user = ${SMTP_USER}
+smtp_password = ${SMTP_PASSWORD}
+
+; --------------------------------------------
+; Proxy & Security Headers (Cloudflare)
+; --------------------------------------------
+; Trust proxy headers from Cloudflare
+proxy_mode = True
+
+; --------------------------------------------
+; Sessions & Cache (Redis)
+; --------------------------------------------
+; Enable Redis for session storage (requires redis addon)
+; session_store = redis
+; redis_host = ${REDIS_HOST}
+; redis_port = ${REDIS_PORT}
+; redis_password = ${REDIS_PASSWORD}
+; redis_db = ${REDIS_DB}
+
+; --------------------------------------------
+; Reports (wkhtmltopdf)
+; --------------------------------------------
+reportgz = False
+
+; --------------------------------------------
+; Translations
+; --------------------------------------------
+translate_modules = all
+translate_auto = False
+
+; --------------------------------------------
+; Developer Mode (disable in production)
+; --------------------------------------------
+dev_mode = False

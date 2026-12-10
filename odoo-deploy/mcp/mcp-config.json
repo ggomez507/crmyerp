@@ -1,0 +1,145 @@
+{
+  "name": "odoo-deploy",
+  "version": "1.0.0",
+  "description": "MCP Configuration for Odoo 17.0 Deployment to Supabase + Cloudflare",
+  "servers": {
+    "supabase": {
+      "command": "npx",
+      "args": ["-y", "@supabase/mcp-server"],
+      "env": {
+        "SUPABASE_ACCESS_TOKEN": "${SUPABASE_ACCESS_TOKEN}",
+        "SUPABASE_PROJECT_REF": "${SUPABASE_PROJECT_REF}"
+      }
+    },
+    "cloudflare": {
+      "command": "npx",
+      "args": ["-y", "@cloudflare/mcp-server"],
+      "env": {
+        "CLOUDFLARE_API_TOKEN": "${CLOUDFLARE_API_TOKEN}",
+        "CLOUDFLARE_ACCOUNT_ID": "${CLOUDFLARE_ACCOUNT_ID}"
+      }
+    },
+    "docker": {
+      "command": "docker",
+      "args: ["mcp"],
+      "env": {}
+    }
+  },
+  "tools": {
+    "supabase": [
+      "create_database",
+      "run_sql",
+      "get_project_info",
+      "list_tables",
+      "create_migration",
+      "apply_migration",
+      "get_logs",
+      "manage_branching"
+    ],
+    "cloudflare": [
+      "create_tunnel",
+      "configure_tunnel",
+      "create_dns_record",
+      "get_tunnel_status",
+      "manage_access_policies"
+    ],
+    "docker": [
+      "build_image",
+      "run_container",
+      "compose_up",
+      "compose_down",
+      "view_logs",
+      "exec_command"
+    ]
+  },
+  "workflows": {
+    "deploy": {
+      "description": "Full deployment workflow",
+      "steps": [
+        {
+          "server": "supabase",
+          "tool": "create_database",
+          "params": {
+            "name": "${ODOO_DATABASE}",
+            "region": "${SUPABASE_REGION}"
+          }
+        },
+        {
+          "server": "supabase",
+          "tool": "run_sql",
+          "params": {
+            "sql": "CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS unaccent; CREATE EXTENSION IF NOT EXISTS \"uuid-ossp\";"
+          }
+        },
+        {
+          "server": "docker",
+          "tool": "build_image",
+          "params": {
+            "context": ".",
+            "dockerfile": "docker/Dockerfile",
+            "tag": "odoo:17.0"
+          }
+        },
+        {
+          "server": "docker",
+          "tool": "compose_up",
+          "params": {
+            "file": "docker/docker-compose.yml",
+            "detach": true
+          }
+        },
+        {
+          "server": "cloudflare",
+          "tool": "create_tunnel",
+          "params": {
+            "name": "odoo-tunnel",
+            "config": {
+              "ingress": [
+                {
+                  "hostname": "${CLOUDFLARE_DOMAIN}",
+                  "service": "http://odoo:8069"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "server": "cloudflare",
+          "tool": "create_dns_record",
+          "params": {
+            "zone_id": "${CLOUDFLARE_ZONE_ID}",
+            "type": "CNAME",
+            "name": "odoo",
+            "target": "${CLOUDFLARE_TUNNEL_ID}.cfargotunnel.com",
+            "proxied": true
+          }
+        }
+      ]
+    },
+    "backup": {
+      "description": "Backup Odoo database to Supabase",
+      "steps": [
+        {
+          "server": "supabase",
+          "tool": "run_sql",
+          "params": {
+            "sql": "SELECT pg_dump('${ODOO_DATABASE}')"
+          }
+        }
+      ]
+    },
+    "migrate": {
+      "description": "Run Odoo migrations",
+      "steps": [
+        {
+          "server": "docker",
+          "tool": "exec_command",
+          "params": {
+            "container": "odoo-app",
+            "command": ["odoo", "--config=/etc/odoo/odoo.conf", "--database=${ODOO_DATABASE}", "--update=all", "--stop-after-init"]
+          }
+        }
+      ]
+    }
+  }
+}

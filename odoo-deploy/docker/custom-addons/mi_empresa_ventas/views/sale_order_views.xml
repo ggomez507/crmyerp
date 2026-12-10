@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Vista formulario Orden de Venta extendida -->
+        <record id="view_order_form_custom" model="ir.ui.view">
+            <field name="name">sale.order.form.custom</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_form"/>
+            <field name="arch" type="xml">
+                <!-- Pestaña Información Adicional -->
+                <xpath expr="//notebook" position="inside">
+                    <page string="Info. Comercial" name="commercial_info">
+                        <group string="Detalles de Venta">
+                            <field name="x_tipo_venta"/>
+                            <field name="x_referencia_cliente"/>
+                            <field name="x_fecha_entrega_estimada"/>
+                            <field name="x_vendedor_secundario_id"/>
+                        </group>
+                        <group string="Comisiones">
+                            <field name="x_comision_porcentaje"/>
+                            <field name="x_comision_secundario_porcentaje"/>
+                        </group>
+                        <group string="Condiciones">
+                            <field name="x_condiciones_pago"/>
+                        </group>
+                        <group string="Aprobación" invisible="not x_requiere_aprobacion">
+                            <field name="x_requiere_aprobacion"/>
+                            <field name="x_aprobado_por_id"/>
+                            <field name="x_fecha_aprobacion"/>
+                            <button name="action_aprobar" type="object"
+                                string="Aprobar" class="btn-primary"
+                                invisible="x_aprobado_por_id"/>
+                        </group>
+                    </page>
+                    <page string="Notas Internas" name="internal_notes">
+                        <field name="x_observaciones_internas" widget="html" placeholder="Notas internas..."/>
+                    </page>
+                </xpath>
+
+                <!-- Botón Aprobar en header -->
+                <xpath expr="//header/button[@name='action_confirm']" position="before">
+                    <button name="action_aprobar" type="object"
+                        string="Aprobar" class="btn-primary"
+                        invisible="not x_requiere_aprobacion or x_aprobado_por_id"
+                        groups="sales_team.group_sale_manager"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Vista árbol Orden de Venta -->
+        <record id="view_order_tree_custom" model="ir.ui.view">
+            <field name="name">sale.order.tree.custom</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_quotation_tree_with_onboarding"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='user_id']" position="after">
+                    <field name="x_tipo_venta" optional="show"/>
+                    <field name="x_vendedor_secundario_id" optional="show"/>
+                    <field name="x_requiere_aprobacion" invisible="1"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

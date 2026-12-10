@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Vista formulario de etapas CRM extendida -->
+        <record id="view_crm_stage_form_custom" model="ir.ui.view">
+            <field name="name">crm.stage.form.custom</field>
+            <field name="model">crm.stage</field>
+            <field name="inherit_id" ref="crm.view_crm_stage_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//sheet" position="inside">
+                    <group string="Configuración Avanzada">
+                        <field name="x_requiere_cotizacion"/>
+                        <field name="x_dias_maximos"/>
+                        <field name="x_accion_automatica"/>
+                        <field name="x_template_id" invisible="x_accion_automatica != 'enviar_email'"/>
+                        <field name="x_actividad_tipo_id" invisible="x_accion_automatica != 'crear_actividad'"/>
+                        <field name="x_actividad_usuario_id" invisible="x_accion_automatica != 'crear_actividad'"/>
+                    </group>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Vista árbol de etapas CRM -->
+        <record id="view_crm_stage_tree_custom" model="ir.ui.view">
+            <field name="name">crm.stage.tree.custom</field>
+            <field name="model">crm.stage</field>
+            <field name="inherit_id" ref="crm.view_crm_stage_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='probability']" position="after">
+                    <field name="x_requiere_cotizacion"/>
+                    <field name="x_dias_maximos"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

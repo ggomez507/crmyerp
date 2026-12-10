@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Campos personalizados en Partner -->
+        <record id="view_partner_form_custom" model="ir.ui.view">
+            <field name="name">res.partner.form.custom</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//page[@name='sales_purchases']" position="inside">
+                    <group string="Información Comercial">
+                        <field name="x_codigo_cliente"/>
+                        <field name="x_tipo_cliente"/>
+                        <field name="x_vendedor_id"/>
+                        <field name="x_limite_credito"/>
+                        <field name="x_dias_credito"/>
+                        <field name="x_fecha_primer_contacto"/>
+                    </group>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_partner_tree_custom" model="ir.ui.view">
+            <field name="name">res.partner.tree.custom</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='email']" position="after">
+                    <field name="x_codigo_cliente" optional="show"/>
+                    <field name="x_tipo_cliente" optional="show"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

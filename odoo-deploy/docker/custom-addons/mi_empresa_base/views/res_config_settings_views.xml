@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Configuración de parámetros de empresa -->
+        <record id="res_config_settings_view_form" model="ir.ui.view">
+            <field name="name">res.config.settings.view.form.inherit.mi_empresa</field>
+            <field name="model">res.config.settings</field>
+            <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//div[hasclass('app_setting_wrapper')]" position="inside">
+                    <div class="app_setting_wrapper" data-key="mi_empresa_config">
+                        <h2>Configuración Mi Empresa</h2>
+                        <div class="row mt16">
+                            <div class="col-12 col-lg-6">
+                                <label for="x_codigo_cliente_prefix" class="col-form-label"/>
+                                <field name="x_codigo_cliente_prefix" class="form-control"/>
+                            </div>
+                            <div class="col-12 col-lg-6">
+                                <label for="x_dias_credito_default" class="col-form-label"/>
+                                <field name="x_dias_credito_default" class="form-control"/>
+                            </div>
+                        </div>
+                    </div>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

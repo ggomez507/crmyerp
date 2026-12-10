@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Secuencias personalizadas para documentos -->
+        <record id="seq_custom_sale_order" model="ir.sequence">
+            <field name="name">Cotización Personalizada</field>
+            <field name="code">sale.order.custom</field>
+            <field name="prefix">COT-%(year)s-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_custom_invoice" model="ir.sequence">
+            <field name="name">Factura Personalizada</field>
+            <field name="code">account.move.custom</field>
+            <field name="prefix">FAC-%(year)s-</field>
+            <field name="padding">6</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>
